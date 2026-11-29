@@ -12,6 +12,7 @@ import java.util.Set;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
+import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fluids.FluidStack;
@@ -43,6 +44,7 @@ public class QuadOutput {
     private int multiplier = 4;
     private boolean capToMaxStack = true;
     private boolean affectCrafting = true;
+    private boolean affectFurnace = true;
     private boolean affectGregTech = true;
     private boolean affectFluids = true;
 
@@ -59,6 +61,7 @@ public class QuadOutput {
             true,
             "Never exceed an item's max stack size (safer; 4x of a full stack stays a full stack).");
         affectCrafting = cfg.getBoolean("affectCrafting", "general", true, "Multiply crafting table recipes.");
+        affectFurnace = cfg.getBoolean("affectFurnace", "general", true, "Multiply vanilla furnace smelting recipes.");
         affectGregTech = cfg.getBoolean("affectGregTech", "general", true, "Multiply GregTech machine recipes.");
         affectFluids = cfg.getBoolean("affectFluids", "general", true, "Also multiply GregTech fluid outputs.");
         if (cfg.hasChanged()) cfg.save();
@@ -69,6 +72,7 @@ public class QuadOutput {
     public void loadComplete(FMLLoadCompleteEvent event) {
         if (multiplier <= 1) return;
         if (affectCrafting) LOG.info("Multiplied {} crafting recipes by {}", multiplyCrafting(), multiplier);
+        if (affectFurnace) LOG.info("Multiplied {} furnace recipes by {}", multiplyFurnace(), multiplier);
         if (affectGregTech) LOG.info("Multiplied {} GregTech recipes by {}", multiplyGregTech(), multiplier);
     }
 
@@ -81,6 +85,30 @@ public class QuadOutput {
             .getRecipeList();
         for (IRecipe recipe : recipes) {
             if (multiplyStack(recipe.getRecipeOutput())) count++;
+        }
+        return count;
+    }
+
+    // ---------------------------------------------------------------- furnace
+
+    private int multiplyFurnace() {
+        int count = 0;
+        FurnaceRecipes furnace = FurnaceRecipes.smelting();
+        // Recipes registered with ItemStack inputs / vanilla item+block inputs
+        for (Object out : furnace.getSmeltingList()
+            .values()) {
+            if (out instanceof ItemStack && multiplyStack((ItemStack) out)) count++;
+        }
+        // Forge's metadata-aware table (private field), where most modded recipes live
+        try {
+            Field f = FurnaceRecipes.class.getDeclaredField("metaSmeltingList");
+            f.setAccessible(true);
+            Map<?, ?> meta = (Map<?, ?>) f.get(furnace);
+            for (Object out : meta.values()) {
+                if (out instanceof ItemStack && multiplyStack((ItemStack) out)) count++;
+            }
+        } catch (Throwable t) {
+            LOG.warn("Could not access the metadata furnace recipe table", t);
         }
         return count;
     }
