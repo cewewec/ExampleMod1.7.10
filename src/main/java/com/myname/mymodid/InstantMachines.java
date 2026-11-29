@@ -1,4 +1,4 @@
-package com.example.instantmachines;
+package com.myname.mymodid;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -44,7 +44,8 @@ public class InstantMachines {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         Configuration cfg = new Configuration(event.getSuggestedConfigurationFile());
-        targetTicks = cfg.getInt("targetTicks", "general", 1, 1, 1200, "Duration (in ticks) every machine recipe is set to.");
+        targetTicks = cfg
+            .getInt("targetTicks", "general", 1, 1, 1200, "Duration (in ticks) every machine recipe is set to.");
         skipMapsContaining = cfg.getStringList(
             "skipMapsContaining",
             "general",
