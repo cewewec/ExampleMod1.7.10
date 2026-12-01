@@ -29,7 +29,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     modid = EMCBalance.MODID,
     name = "EMC Balance",
     version = "1.0.0",
-    dependencies = "required-after:ProjectE;after:gregtech;after:bartworks;after:miscutils;after:GoodGenerator")
+    dependencies = "after:ProjectE;after:gregtech;after:bartworks;after:miscutils;after:GoodGenerator")
 public class EMCBalance {
 
     public static final String MODID = "emcbalance";
