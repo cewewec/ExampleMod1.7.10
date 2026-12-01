@@ -60,16 +60,32 @@ public class EMCBalance {
 
     private void run() throws Exception {
         double emcPerEU = cfg.getFloat(
-            "emcPerEU", "balance", 0.02f, 0f, 100f,
+            "emcPerEU",
+            "balance",
+            0.02f,
+            0f,
+            100f,
             "EMC added per EU spent in a recipe. Raise to make machine-heavy items pricier.");
         double tierSurcharge = cfg.getFloat(
-            "tierSurcharge", "balance", 0.12f, 0f, 5f,
+            "tierSurcharge",
+            "balance",
+            0.12f,
+            0f,
+            5f,
             "Extra energy cost multiplier per voltage tier (cost *= 1 + this * tier).");
         double rawFluid = cfg.getFloat(
-            "rawFluidEmcPerMb", "balance", 0.1f, 0f, 100f,
+            "rawFluidEmcPerMb",
+            "balance",
+            0.1f,
+            0f,
+            100f,
             "EMC per mB for fluids nothing produces (oil, salt water, ...). 1000 mB ~ one item.");
         double oreMult = cfg.getFloat(
-            "oreSeedMultiplier", "balance", 2.0f, 0.1f, 20f,
+            "oreSeedMultiplier",
+            "balance",
+            2.0f,
+            0.1f,
+            20f,
             "Initial ore value as a multiple of its ingot/gem value. Gets auto-raised if processing yields more.");
         int maxEmc = cfg.getInt("maxEmc", "balance", 1_000_000_000, 1, Integer.MAX_VALUE, "Hard cap per item.");
         boolean dryRun = cfg.getBoolean("dryRun", "general", false, "Write reports only; do not register EMC.");
@@ -127,18 +143,22 @@ public class EMCBalance {
                 Class<?> api = Class.forName("moze_intel.projecte.api.ProjectEAPI");
                 java.lang.reflect.Method getter = api.getMethod("getEMCProxy");
                 emcProxy = getter.invoke(null);
-                for (java.lang.reflect.Method m : getter.getReturnType().getMethods()) {
+                for (java.lang.reflect.Method m : getter.getReturnType()
+                    .getMethods()) {
                     Class<?>[] p = m.getParameterTypes();
-                    if (!m.getName().equals("registerCustomEMC") || p.length != 2) continue;
+                    if (!m.getName()
+                        .equals("registerCustomEMC") || p.length != 2) continue;
                     if (!p[0].isAssignableFrom(ItemStack.class)) continue;
-                    if (p[1] != int.class && p[1] != long.class && p[1] != Integer.class && p[1] != Long.class) continue;
+                    if (p[1] != int.class && p[1] != long.class && p[1] != Integer.class && p[1] != Long.class)
+                        continue;
                     // prefer the ItemStack overload over the Object one
                     if (regMethod == null || p[0] == ItemStack.class) {
                         regMethod = m;
                         regLongArg = p[1] == long.class || p[1] == Long.class;
                     }
                 }
-                if (regMethod == null) throw new NoSuchMethodException("IEMCProxy.registerCustomEMC(ItemStack, int|long)");
+                if (regMethod == null)
+                    throw new NoSuchMethodException("IEMCProxy.registerCustomEMC(ItemStack, int|long)");
             }
             regMethod.invoke(emcProxy, stack, regLongArg ? (Object) Long.valueOf(emc) : (Object) Integer.valueOf(emc));
             return true;
@@ -151,8 +171,10 @@ public class EMCBalance {
 
     private void writeReports(TreeMap<String, Double> report) throws Exception {
         try (PrintWriter w = new PrintWriter(new File(dir, "values.txt"), "UTF-8")) {
-            for (Map.Entry<String, Double> e : report.entrySet())
-                w.println(e.getKey().substring(2) + "=" + Math.round(e.getValue()));
+            for (Map.Entry<String, Double> e : report.entrySet()) w.println(
+                e.getKey()
+                    .substring(2) + "="
+                    + Math.round(e.getValue()));
         }
         TreeSet<String> missing = new TreeSet<>();
         for (Object o : Item.itemRegistry) {
