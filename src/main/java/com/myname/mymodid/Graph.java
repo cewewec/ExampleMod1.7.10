@@ -70,18 +70,10 @@ final class Graph {
         }
         if (out.isEmpty() || in.isEmpty()) return;
         R r = new R();
-        r.in = in.keySet()
-            .toArray(new String[0]);
-        r.inN = in.values()
-            .stream()
-            .mapToDouble(Double::doubleValue)
-            .toArray();
-        r.out = out.keySet()
-            .toArray(new String[0]);
-        r.outN = out.values()
-            .stream()
-            .mapToDouble(Double::doubleValue)
-            .toArray();
+        r.in = in.keySet().toArray(new String[0]);
+        r.inN = in.values().stream().mapToDouble(Double::doubleValue).toArray();
+        r.out = out.keySet().toArray(new String[0]);
+        r.outN = out.values().stream().mapToDouble(Double::doubleValue).toArray();
         r.energy = energy;
         recipes.add(r);
         for (String s : r.out) produced.add(s);
@@ -132,8 +124,7 @@ final class Graph {
     Map<String, Double> balance(Seeds s, Logger log) {
         Map<String, Double> seeds = new HashMap<>(s.value);
         Set<String> liftable = new HashSet<>();
-        for (String k : seeds.keySet())
-            if (!s.locked.contains(k) && !produced.contains(k) && seeds.get(k) > 0) liftable.add(k);
+        for (String k : seeds.keySet()) if (!s.locked.contains(k) && !produced.contains(k) && seeds.get(k) > 0) liftable.add(k);
 
         Map<String, Double> val = null;
         for (int round = 0; round < 40; round++) {
