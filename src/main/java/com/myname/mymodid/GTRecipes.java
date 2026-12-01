@@ -48,18 +48,15 @@ final class GTRecipes {
     private static Collection<?> recipeMaps() throws Exception {
         try {
             Class<?> c = Class.forName("gregtech.api.recipe.RecipeMap");
-            return ((Map<?, ?>) c.getField("ALL_RECIPE_MAPS")
-                .get(null)).values();
+            return ((Map<?, ?>) c.getField("ALL_RECIPE_MAPS").get(null)).values();
         } catch (Throwable ignored) {}
         Class<?> c = Class.forName("gregtech.api.util.GT_Recipe$GT_Recipe_Map");
-        return (Collection<?>) c.getField("sMappings")
-            .get(null);
+        return (Collection<?>) c.getField("sMappings").get(null);
     }
 
     private static Collection<?> recipesOf(Object map) throws Exception {
         try {
-            Method m = map.getClass()
-                .getMethod("getAllRecipes");
+            Method m = map.getClass().getMethod("getAllRecipes");
             return (Collection<?>) m.invoke(map);
         } catch (NoSuchMethodException ignored) {}
         return (Collection<?>) field(map.getClass(), "mRecipeList").get(map);
@@ -114,11 +111,7 @@ final class GTRecipes {
         }
         if (fins != null) for (FluidStack f : fins) {
             if (f == null || f.getFluid() == null) continue;
-            in.merge(
-                "f:" + f.getFluid()
-                    .getName(),
-                (double) f.amount,
-                Double::sum);
+            in.merge("f:" + f.getFluid().getName(), (double) f.amount, Double::sum);
         }
         if (outs != null) for (int i = 0; i < outs.length; i++) {
             ItemStack s = outs[i];
@@ -128,11 +121,7 @@ final class GTRecipes {
         }
         if (fouts != null) for (FluidStack f : fouts) {
             if (f == null || f.getFluid() == null) continue;
-            out.merge(
-                "f:" + f.getFluid()
-                    .getName(),
-                (double) f.amount,
-                Double::sum);
+            out.merge("f:" + f.getFluid().getName(), (double) f.amount, Double::sum);
         }
 
         double energy = (double) eut * dur * emcPerEU * (1.0 + surcharge * tier(eut));
