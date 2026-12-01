@@ -4,7 +4,7 @@
 [![](https://github.com/GTNewHorizons/ExampleMod1.7.10/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/GTNewHorizons/ExampleMod1.7.10/actions/workflows/build-and-test.yml)
 
 An example mod for Minecraft 1.7.10 with Forge focussed on a stable, updatable setup.
- 
+  
 <!-- omit in toc -->
 ### Table of Contents
 
