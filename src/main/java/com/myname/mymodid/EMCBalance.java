@@ -19,7 +19,6 @@ import org.apache.logging.log4j.Logger;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import moze_intel.projecte.api.ProjectEAPI;
 
 /**
  * Gives (nearly) every GTNH item a ProjectE EMC value by solving a value graph over all
@@ -107,13 +106,47 @@ public class EMCBalance {
             boolean vanilla = key.startsWith("i:minecraft:") && !seeds.forced.containsKey(key);
             if (vanilla) continue; // ProjectE already owns vanilla values
             int emc = (int) Math.min((long) maxEmc, Math.max(1L, Math.round(en.getValue())));
-            if (!dryRun) ProjectEAPI.getEMCProxy()
-                .registerCustomEMC(st.copy(), emc);
+            if (!dryRun && !registerEmc(st.copy(), emc)) continue;
             registered++;
         }
         LOG.info("Registered {} EMC values{}", registered, dryRun ? " (dry run)" : "");
 
         writeReports(report);
+    }
+
+    // ---- ProjectE access by reflection (no compile-time dependency on the ProjectE jar) ----
+    private Object emcProxy;
+    private java.lang.reflect.Method regMethod;
+    private boolean regLongArg;
+    private boolean proxyFailed;
+
+    private boolean registerEmc(ItemStack stack, int emc) {
+        if (proxyFailed) return false;
+        try {
+            if (regMethod == null) {
+                Class<?> api = Class.forName("moze_intel.projecte.api.ProjectEAPI");
+                java.lang.reflect.Method getter = api.getMethod("getEMCProxy");
+                emcProxy = getter.invoke(null);
+                for (java.lang.reflect.Method m : getter.getReturnType().getMethods()) {
+                    Class<?>[] p = m.getParameterTypes();
+                    if (!m.getName().equals("registerCustomEMC") || p.length != 2) continue;
+                    if (!p[0].isAssignableFrom(ItemStack.class)) continue;
+                    if (p[1] != int.class && p[1] != long.class && p[1] != Integer.class && p[1] != Long.class) continue;
+                    // prefer the ItemStack overload over the Object one
+                    if (regMethod == null || p[0] == ItemStack.class) {
+                        regMethod = m;
+                        regLongArg = p[1] == long.class || p[1] == Long.class;
+                    }
+                }
+                if (regMethod == null) throw new NoSuchMethodException("IEMCProxy.registerCustomEMC(ItemStack, int|long)");
+            }
+            regMethod.invoke(emcProxy, stack, regLongArg ? (Object) Long.valueOf(emc) : (Object) Integer.valueOf(emc));
+            return true;
+        } catch (Throwable t) {
+            proxyFailed = true;
+            LOG.error("Could not register EMC with ProjectE; values will only be written to reports", t);
+            return false;
+        }
     }
 
     private void writeReports(TreeMap<String, Double> report) throws Exception {
